@@ -76,9 +76,9 @@ func newRoot() *cobra.Command {
 				return err
 			}
 			if outErr := output(cmd, health,
-				"Config: %s (%t)\nData: %s (%t)\nSchema version: %d\ngit: %t\nclaude: %t\ncodex: %t\nmdkb: %t\n",
+				"Config: %s (%t)\nData: %s (%t)\nSchema version: %d\ngit: %t\nclaude: %t\ncodex: %t\nmdkb: %t\nmdkb version: %s\nKB root: %s\nKB initialised: %t\n",
 				health.ConfigPath, health.ConfigDir, health.DataPath, health.DataDir, health.SchemaVersion,
-				health.Git, health.Claude, health.Codex, health.MDKB); outErr != nil {
+				health.Git, health.Claude, health.Codex, health.MDKB, health.MDKBVersion, health.KBRoot, health.KBInitialised); outErr != nil {
 				return outErr
 			}
 			return err
@@ -86,6 +86,7 @@ func newRoot() *cobra.Command {
 	})
 	jobCommands(root, &opts, output)
 	runCommands(root, &opts, output)
+	memoryCommand(root, &opts, output)
 	return root
 }
 

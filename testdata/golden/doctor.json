@@ -1,1 +1,1 @@
-{"config_dir":true,"data_dir":true,"schema_version":3,"git":true,"claude":true,"codex":true,"mdkb":true}
+{"config_dir":true,"data_dir":true,"schema_version":4,"git":true,"claude":true,"codex":true,"mdkb":true,"mdkb_version":"mdkb fake-v1","kb_root":"","kb_initialised":false}
