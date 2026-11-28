@@ -62,7 +62,6 @@ func TestLogsFollowDrainsTerminalOutput(t *testing.T) {
 	out := &notifyWriter{first: make(chan struct{}, 1)}
 	done := make(chan error, 1)
 	go func() { done <- Logs(ctx, opts, c, r.ID, false, true, out) }()
-	// Always join the follower before its output is inspected or the database closes.
 	defer func() { cancel(); <-done }()
 	select {
 	case <-out.first:

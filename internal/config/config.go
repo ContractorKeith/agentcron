@@ -1,4 +1,3 @@
-// Package config resolves settings and XDG paths on Linux and macOS.
 package config
 
 import (
@@ -35,8 +34,6 @@ func (c Config) File() string     { return filepath.Join(c.ConfigDir, "config.to
 func (c Config) JobsDir() string  { return filepath.Join(c.ConfigDir, "jobs") }
 func (c Config) Database() string { return filepath.Join(c.DataDir, "agentcron.db") }
 
-// Load finds config.toml using flag > env > XDG, then overlays paths in the same order.
-// The config directory stays with that source; only data_dir can come from the file.
 func Load(opts Options) (Config, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

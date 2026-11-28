@@ -47,7 +47,6 @@ func TestTUIRefreshLeavesLedgerUnchanged(t *testing.T) {
 	if !before["daily"].UpdatedAt.Equal(after["daily"].UpdatedAt) {
 		t.Fatal("refresh wrote job state to the ledger")
 	}
-	// Read-only settings belong to reads, never to later explicit key actions.
 	if err := api.Pause(ctx, "daily", true); err != nil {
 		t.Fatal(err)
 	}

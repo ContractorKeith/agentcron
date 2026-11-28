@@ -85,7 +85,6 @@ func TestCatchupAndDedupe(t *testing.T) {
 			if !saved["job"].NextFire.Equal(now.Add(time.Minute)) {
 				t.Fatal(saved)
 			}
-			// A backwards wall clock and a fresh Engine cannot replay an earlier cursor.
 			earlier := clock.NewFake(now.Add(-time.Hour))
 			e.Clock = earlier
 			check(t, e.Enqueue(ctx, defs, saved))
@@ -150,7 +149,7 @@ func TestClaimOldestConcurrencyAndOverlap(t *testing.T) {
 func TestStartClaimedRun(t *testing.T) {
 	e, ctx := fixture(t)
 	j := jobs.Defaults("command")
-	j.Memory = false // This test exercises queue ownership without a KB dependency.
+	j.Memory = false
 	j.Schedule = "@daily"
 	j.Runner = "command"
 	j.Command = []string{"cat"}

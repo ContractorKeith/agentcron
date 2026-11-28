@@ -50,8 +50,6 @@ func TestWALConfiguredForEveryConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	// Each operation gets a fresh connection; changing the persistent mode must not
-	// bypass the WAL setup when the pool next opens one.
 	s.db.SetMaxIdleConns(0)
 	if _, err := s.db.Exec("PRAGMA journal_mode=DELETE"); err != nil {
 		t.Fatal(err)

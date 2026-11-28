@@ -34,7 +34,6 @@ func (x Runner) prepareMemory(ctx context.Context, j jobs.Job, dir string) (runM
 		return result, fmt.Errorf("memory unavailable: %w", err)
 	}
 	note := "agentcron/" + j.Name
-	// Record the last verified binary/root and note; verification still runs every time.
 	key := client.Binary + "\n" + client.Root + "\n" + note
 	err = client.Ensure(ctx, j.Name, j.Schedule, j.Runner)
 	if err == nil {

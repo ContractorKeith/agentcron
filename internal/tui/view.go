@@ -80,7 +80,6 @@ func (m model) render() string {
 	if m.confirm != "" {
 		footer = "Cancel " + m.confirm + "? y/n"
 	}
-	// Keep the footer fixed and every frame inside the terminal, including tiny windows.
 	bodyHeight := max(0, m.height-2)
 	if len(lines) > bodyHeight {
 		lines = lines[:bodyHeight]
@@ -139,7 +138,6 @@ func jobRow(j app.JobView, width int) string {
 	if last == "" {
 		last = "—"
 	}
-	// All five fields remain visible at the required 60-column width.
 	nameWidth := max(4, min(20, (width-48)/2))
 	return fmt.Sprintf("%s | %s | %s | %s | %s", clip(j.Name, nameWidth), clip(schedule, 8), next, clip(last, 8), j.Status)
 }
@@ -158,7 +156,6 @@ func (m model) runRow(r app.Run) string {
 	return fmt.Sprintf("%s | %s | %s | %s | %s", runID(r.ID, max(8, m.width-52)), clip(r.Trigger, 8), clip(r.State, 11), stamp(r.StartedAt), clip(duration, 8))
 }
 
-// Keep the random suffix visible when a narrow terminal abbreviates run IDs.
 func runID(id string, width int) string {
 	if width < 1 {
 		return ""

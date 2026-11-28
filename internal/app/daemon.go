@@ -68,7 +68,6 @@ func Schedule(ctx context.Context, opts Options, c clock.Clock, loop bool, noWai
 		return cmd.Process.Release()
 	}
 
-	// Reconciliation precedes definition sync.
 	db, err := store.Open(ctx, cfg.Database())
 	if err != nil {
 		return err
@@ -111,8 +110,6 @@ func Schedule(ctx context.Context, opts Options, c clock.Clock, loop bool, noWai
 		engine.Wait()
 		return err
 	}
-	// A one-pass process cannot safely leave in-process runner goroutines behind.
-	// no-wait is launched as a detached worker by the CLI before entering here.
 	engine.Wait()
 	return engine.Retention(context.WithoutCancel(ctx))
 }

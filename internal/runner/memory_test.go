@@ -147,7 +147,6 @@ func TestMemoryFailureAndOwnConfig(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// An unavailable configured binary overrides even the available fake on PATH.
 	if err := os.WriteFile(filepath.Join(filepath.Dir(x.JobsDir), "config.toml"), []byte("mdkb_path = '/missing/mdkb'\n"), 0600); err != nil {
 		t.Fatal(err)
 	}

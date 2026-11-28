@@ -16,7 +16,6 @@ func TestRunMissingPromptIsRecorded(t *testing.T) {
 	if e := Init(ctx, opts); e != nil {
 		t.Fatal(e)
 	}
-	// Publish a valid job, then remove the external prompt before execution.
 	dir := filepath.Join(opts.ConfigDir, "jobs")
 	prompt := filepath.Join(dir, "prompt.txt")
 	if e := os.WriteFile(prompt, []byte("hello"), 0600); e != nil {

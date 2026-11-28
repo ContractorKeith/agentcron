@@ -105,7 +105,6 @@ func TestImmediateTxSerializesWriters(t *testing.T) {
 		close(trying)
 		secondDone <- b.WithImmediateTx(ctx, func(tx *ImmediateTx) error {
 			close(entered)
-			// The first writer's row must already be committed when this callback starts.
 			var count int
 			if err := tx.tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM job_state").Scan(&count); err != nil {
 				return err
@@ -125,7 +124,6 @@ func TestImmediateTxSerializesWriters(t *testing.T) {
 	case <-time.After(100 * time.Millisecond):
 	}
 	close(release)
-	// Always join both goroutines, even when the lock assertion fails.
 	if err := <-firstDone; err != nil {
 		t.Error(err)
 	}

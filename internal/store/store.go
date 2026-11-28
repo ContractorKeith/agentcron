@@ -1,4 +1,3 @@
-// Package store owns the SQLite ledger and its migrations.
 package store
 
 import (
@@ -19,12 +18,10 @@ type Store struct {
 	identity os.FileInfo
 }
 
-// Open creates or opens the ledger and applies migrations atomically.
 func Open(ctx context.Context, path string) (*Store, error) {
 	return open(ctx, path, true)
 }
 
-// OpenExisting inspects an existing ledger without creating or migrating it.
 func OpenExisting(ctx context.Context, path string) (*Store, error) {
 	return open(ctx, path, false)
 }
@@ -75,8 +72,6 @@ func (s *Store) SchemaVersion(ctx context.Context) (int, error) {
 	return version, err
 }
 
-// ImmediateTx exposes queries on the connection holding the write reservation.
-// The connection and any rows must not escape the callback.
 type ImmediateTx struct{ tx *sql.Tx }
 
 func (tx *ImmediateTx) Exec(ctx context.Context, query string, args ...any) (int64, error) {
@@ -87,7 +82,6 @@ func (tx *ImmediateTx) Exec(ctx context.Context, query string, args ...any) (int
 	return result.RowsAffected()
 }
 
-// WithImmediateTx reserves the writer before invoking fn, even before its first write.
 func (s *Store) WithImmediateTx(ctx context.Context, fn func(*ImmediateTx) error) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -100,7 +94,6 @@ func (s *Store) WithImmediateTx(ctx context.Context, fn func(*ImmediateTx) error
 	return tx.Commit()
 }
 
-// CheckIdentity rejects an unlinked or replaced ledger before another scheduling pass.
 func (s *Store) CheckIdentity() error {
 	current, err := os.Stat(s.path)
 	if err != nil {

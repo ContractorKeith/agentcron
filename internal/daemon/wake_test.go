@@ -26,7 +26,6 @@ func TestWakeUsesIdentityWithoutAcquiringLease(t *testing.T) {
 	}
 	r.Command, _ = processCommand(os.Getpid())
 	check(t, writeLockRecord(lease.File, r))
-	// An identity-valid record is sufficient; waking must not acquire the lease.
 	lease.Transfer()
 	check(t, lease.Close())
 	if !Wake(dir) {

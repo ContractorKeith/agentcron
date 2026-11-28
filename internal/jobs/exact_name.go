@@ -4,7 +4,6 @@ import (
 	"os"
 )
 
-// readJobDir lets tests model a case-insensitive directory without depending on the host filesystem.
 var readJobDir = os.ReadDir
 
 func exactEntry(entries []os.DirEntry, name string) bool {

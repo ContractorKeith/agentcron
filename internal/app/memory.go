@@ -11,7 +11,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/memory"
 )
 
-// Memory prints an existing job's note, without bootstrapping or modifying the KB.
 func Memory(ctx context.Context, opts Options, name string) (string, error) {
 	s, err := openJobs(ctx, opts, clock.Real{}, true)
 	if err != nil {

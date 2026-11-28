@@ -8,7 +8,6 @@ import (
 	"time"
 )
 
-// EnqueueFire reports actual insertion and retries primary-key collisions only.
 func (s *Store) EnqueueFire(ctx context.Context, r Run) (Run, bool, error) {
 	for range 8 {
 		inserted, err := s.insertFire(ctx, r)

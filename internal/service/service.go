@@ -1,4 +1,3 @@
-// Package service renders and manages systemd user and launchd service definitions.
 package service
 
 import (
@@ -105,7 +104,6 @@ func Apply(ctx context.Context, o Options, action string, dry bool, cmd Commande
 		}
 	}
 	for i, c := range d.Commands {
-		// Remove the unit before the final systemd reload.
 		if action == "uninstall" && i == 1 {
 			if err = remove(d.Path); err != nil {
 				return d, err

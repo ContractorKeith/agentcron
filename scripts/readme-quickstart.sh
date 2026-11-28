@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Execute the README's exact quick start with isolated configuration and fake agents.
 set -eu
 cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
 trap 'rm -r "$scratch"' EXIT
 mkdir -p "$scratch/bin" "$scratch/tmp"
-# Acceptance can supply its existing binary and fake directory before HOME isolation.
 if [ "$#" -eq 2 ]; then
   cp "$1" "$scratch/bin/agentcron"
   for runner in claude codex mdkb; do
@@ -24,7 +22,6 @@ export PATH="$scratch/bin:$PATH"
 for runner in agentcron claude codex mdkb; do
   test "$(command -v "$runner")" = "$scratch/bin/$runner" || exit 1
 done
-# All mktemp directories made by the verbatim block belong to the cleanup root.
 export TMPDIR="$scratch/tmp" FAKE_MODE=ok FAKE_STDIN= FAKE_RECORD="$scratch/record"
 export HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
 export XDG_CACHE_HOME="$scratch/cache" MDKB_ROOT="$scratch/kb"

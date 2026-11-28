@@ -30,7 +30,6 @@ func TestLinuxUninstallRemovesUnitWithoutBus(t *testing.T) {
 	if _, err := os.Stat(o.file()); !os.IsNotExist(err) {
 		t.Fatal("unit remains", err)
 	}
-	// Warnings must be visible in the command's normal JSON output.
 	raw, _ := json.Marshal(d)
 	if !strings.Contains(string(raw), "no user bus") {
 		t.Fatal(string(raw))

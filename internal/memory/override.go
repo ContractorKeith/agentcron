@@ -6,7 +6,6 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// Override names the job's MCP configuration that agentcron must preserve.
 func Override(runner string, args []string) string {
 	if runner == "claude" && HasMCPConfig(args) {
 		return "--mcp-config"

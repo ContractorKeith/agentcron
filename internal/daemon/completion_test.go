@@ -50,7 +50,6 @@ func TestCompletionImmediatelyClaimsQueuedJobs(t *testing.T) {
 	<-first
 	c.BlockUntil(1)
 	close(release)
-	// This is only a deadlock guard: the scheduler's fake clock never advances.
 	guard := (clock.Real{}).After(5 * time.Second)
 	for _, want := range []string{"a", "b", "c"} {
 		select {

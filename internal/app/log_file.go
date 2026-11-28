@@ -9,7 +9,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// OpenRoot confines path resolution even if a run-directory symlink is swapped.
 func openRegularLog(runsDir, id, stream string) (*os.File, error) {
 	root, err := os.OpenRoot(runsDir)
 	if err != nil {

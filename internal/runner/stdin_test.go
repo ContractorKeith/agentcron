@@ -13,7 +13,6 @@ import (
 func TestLargePromptDoesNotBlockWait(t *testing.T) {
 	x, j := setup(t)
 	j.Runner = "command"
-	// Model macOS's first-exec latency before the fake starts.
 	delayed := filepath.Join(x.DataDir, "cold-claude")
 	binary, err := exec.LookPath("claude")
 	if err != nil {

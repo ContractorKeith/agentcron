@@ -16,12 +16,14 @@ bash scripts/accept.sh          # the acceptance (lands in M0); CI runs this
 go build ./cmd/agentcron && ./agentcron version
 go test -race ./...
 test -z "$(gofmt -l .)" && go vet ./... && staticcheck ./...
+go run ./scripts/commentlint   # comment ratchet; -update after deleting, -list to inventory
 ```
 
 ## Pointers
 - `docs/PLAN.md` — goal, feature matrix, architecture, data model, CLI contract, milestones, acceptance.
 - `CONTEXT.md` — glossary; use its words in code, docs and issues.
-- `docs/adr/` — job files are truth, memory is mdkb, unattended safety defaults.
+- `docs/adr/` — job files are truth, memory is mdkb, unattended safety defaults, process
+  identity, job writes, ledger and output, mdkb details, platform details, test hygiene.
 - Session logs: `~/Projects/worklog/projects/agentcron.md` (not in this repo).
 
 ## Conventions & Gotchas
@@ -37,6 +39,10 @@ test -z "$(gofmt -l .)" && go vet ./... && staticcheck ./...
 - `/tmp` on Omarchy is a small tmpfs; keep scratch data small and clean it up.
 - Every read command has `--json`; every write has `--dry-run` where §6 says so.
 - One milestone = one issue = one branch = one PR = one T3 thread in its own worktree.
+- No code comments. Non-obvious decisions go in `docs/adr/`; shortcuts become issues.
+  `scripts/commentlint` ratchets `.comment-baseline` down; it never rises without a
+  reviewed hand edit (Go directives are exempt; the formula's hash markers are data).
+  `/delete-comment` repeats the cleanup.
 - Commits: `<type>: <description>`, author @ContractorKeith only.
 
 ## Tracking

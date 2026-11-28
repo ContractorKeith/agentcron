@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Local scheduler for recurring agent work.
 class Agentcron < Formula
   desc "Local agent scheduler with CLI, daemon, MCP server and TUI"
   homepage "https://github.com/ContractorKeith/agentcron"

@@ -1,4 +1,3 @@
-// Package schedule parses expressions without starting a scheduler or reading a clock.
 package schedule
 
 import (
@@ -38,7 +37,6 @@ func Parse(expr string) (Schedule, error) {
 	} else if strings.HasPrefix(expr, "@") {
 		return Schedule{}, fmt.Errorf("schedule: unsupported macro %q", expr)
 	}
-	// ParseStandard also accepts TZ prefixes; the job timezone is the sole authority.
 	if len(strings.Fields(expr)) != 5 {
 		return Schedule{}, fmt.Errorf("schedule: expected five cron fields")
 	}
@@ -49,7 +47,6 @@ func Parse(expr string) (Schedule, error) {
 	return Schedule{cron: c}, nil
 }
 
-// WithAnchor fixes interval alignment to the job's persisted first-seen time.
 func (s Schedule) WithAnchor(anchor time.Time) Schedule {
 	s.anchor = anchor.Truncate(time.Second)
 	return s
@@ -89,7 +86,6 @@ func (s Schedule) Next(after time.Time, loc *time.Location) (time.Time, bool) {
 	}
 }
 
-// Compare offsets around the transition, then test whether this wall time occurred earlier.
 func secondOccurrence(t time.Time, loc *time.Location) bool {
 	local := t.In(loc)
 	_, offset := local.Zone()

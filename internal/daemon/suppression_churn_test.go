@@ -19,7 +19,6 @@ func TestSuppressedCursorWritesOnlyWhenChanged(t *testing.T) {
 			st := store.JobState{Name: j.Name, Approved: kind != "unapproved", Paused: kind == "paused", Orphaned: kind == "orphaned", AnchorAt: now, NextFire: &fire, UpdatedAt: now}
 			check(t, e.DB.PutJobState(ctx, st))
 			defs := map[string]jobs.Job{j.Name: j}
-			// Make even an UPDATE writing identical values fail: no cursor write is allowed.
 			check(t, e.DB.WithImmediateTx(ctx, func(tx *store.ImmediateTx) error {
 				_, err := tx.Exec(ctx, `CREATE TRIGGER reject_churn BEFORE UPDATE ON job_state BEGIN SELECT RAISE(FAIL,'cursor churn'); END`)
 				return err

@@ -30,7 +30,6 @@ func addJob(ctx context.Context, opts Options, c clock.Clock, j Job, dry bool, s
 		}
 		return "", &Error{Usage, err}
 	}
-	// Creation provenance belongs to the interface, never to caller-supplied TOML.
 	j.CreatedBy = source
 	if err := j.Validate(s.config.JobsDir()); err != nil {
 		return "", &Error{Usage, err}
@@ -72,7 +71,6 @@ func RemoveJob(ctx context.Context, opts Options, c clock.Clock, name string, dr
 		return err
 	}
 	defer s.db.Close()
-	// Invalid definitions must still be removable.
 	exists, err := jobs.Exists(s.config.JobsDir(), name)
 	if err != nil {
 		return &Error{Usage, err}

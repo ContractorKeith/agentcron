@@ -52,7 +52,6 @@ func TestCancelDuringMemoryBootstrapNeverLaunchesAgent(t *testing.T) {
 	}
 	done := make(chan result, 1)
 	go func() { r, err := x.Run(ctx, j, r, true); done <- result{r, err} }()
-	// Always join the owner, even when a liveness assertion fails.
 	joined := false
 	defer func() {
 		cancel()

@@ -63,7 +63,7 @@ func TestCancelAndOverlap(t *testing.T) {
 		t.Fatal(e)
 	}
 	got := <-done
-	done <- got // Leave a completion for cleanup to join.
+	done <- got
 	if got.e != nil || got.r.State != "cancelled" {
 		t.Fatalf("%+v %v", got.r, got.e)
 	}
@@ -87,7 +87,6 @@ func TestCancelRejectsStaleIdentity(t *testing.T) {
 	if e = x.DB.ClaimRun(ctx, r.ID); e != nil {
 		t.Fatal(e)
 	}
-	// An unrelated process is never signalled: its start precedes the future timestamp.
 	if e = x.DB.StartRun(ctx, r.ID, os.Getpid(), x.Clock.Now().Add(time.Hour), ""); e != nil {
 		t.Fatal(e)
 	}

@@ -1,4 +1,3 @@
-// Package jobs exclusively owns job definitions and their files.
 package jobs
 
 import (

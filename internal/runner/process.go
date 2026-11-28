@@ -32,8 +32,6 @@ func lock(data, job string) (*os.File, bool, error) {
 }
 func groupExists(pid int) bool { return syscall.Kill(-pid, 0) == nil }
 
-// teardownGroup returns immediately when the group is gone. Descendants get a
-// bounded TERM grace even after their leader has already been reaped.
 func teardownGroup(pid int, c clock.Clock, grace time.Duration) {
 	if !groupExists(pid) {
 		return
@@ -67,14 +65,10 @@ func terminate(pid int, done <-chan error, c clock.Clock, grace time.Duration) e
 	}
 }
 
-// ProcessStart uses ps on both Linux and macOS (macOS has no /proc). ps lstart
-// has second precision. Record the observed process start in proc_start and require
-// equality before signalling: a later recycled PID must also be refused.
 func ProcessStart(pid int) (time.Time, error) {
 	return processStart(pid, "ps")
 }
 
-// OwnerStart uses the OS ps binary even when a job has a restricted PATH.
 func OwnerStart() (time.Time, error) { return processStart(os.Getpid(), "/bin/ps") }
 
 func processStart(pid int, binary string) (time.Time, error) {

@@ -26,7 +26,6 @@ func TestReleaseDocumentation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Pin the fact that PLAN and AGENTS agree, not the status wording.
 	agents, err := os.ReadFile("../../AGENTS.md")
 	if err != nil {
 		t.Fatal(err)

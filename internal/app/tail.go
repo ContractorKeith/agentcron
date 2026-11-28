@@ -17,7 +17,6 @@ type RunOutput struct {
 	Truncated bool   `json:"truncated"`
 }
 
-// TailOutput reads at most tailBytes bytes, even while a runner appends output.
 func TailOutput(ctx context.Context, opts Options, c clock.Clock, id, stream string, tailBytes int) (RunOutput, error) {
 	out := RunOutput{ID: id, Stream: stream}
 	if stream != "stdout" && stream != "stderr" {

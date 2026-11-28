@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# scripts/accept.sh — the acceptance for agentcron (docs/PLAN.md §8). Worker, reviewer and
-# CI run this exact script; the orchestrator never retypes it. Keep it under a minute.
-# Bash 3.2 compatible (macOS): no mapfile, no ${var,,}, no associative arrays.
-# Each milestone extends the goldens and live checks below.
 set -eu
 
 cd "$(dirname "$0")/.."
 scratch="$(mktemp -d)"
 cleanup() {
-  # Join every inline owner even if a live assertion fails.
   for owner in ${daemon_owner-}; do kill "$owner" 2>/dev/null || :; done
   if test -d "$scratch/bin"; then pkill -f "$scratch/bin/claude" 2>/dev/null || :; fi
   for owner in ${daemon_owner-} ${cancel_owner-} ${overlap_owner-} ${queue_owner-}; do wait "$owner" 2>/dev/null || :; done
@@ -22,6 +17,7 @@ go test -race ./...
 test -z "$(gofmt -l .)"
 go vet ./...
 staticcheck ./...
+go run ./scripts/commentlint
 
 echo "== build"
 go build -trimpath -ldflags "-s -w -X main.version=v0.0.0-accept" -o "$bin" ./cmd/agentcron
@@ -39,7 +35,6 @@ for f in claude codex mdkb; do
 done
 
 echo "== fixture"
-# Isolate everything that could touch real user data.
 export HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
 export XDG_CACHE_HOME="$scratch/cache" GIT_CONFIG_GLOBAL="$scratch/gitconfig" GIT_CONFIG_NOSYSTEM=1
 export MDKB_ROOT="$scratch/kb"
@@ -48,7 +43,7 @@ mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
 "$bin" init >/dev/null
 
 echo "== goldens"
-golden() { # name, args...
+golden() {
   name="$1"; shift
   "$bin" "$@" --json | diff - "testdata/golden/$name.json" >/dev/null || { echo "golden mismatch: $name"; exit 1; }
 }
@@ -67,8 +62,8 @@ golden next-fall next --schedule "30 1 * * *" --timezone America/New_York --coun
 
 echo "== live checks"
 "$bin" tui </dev/null >/dev/null 2>&1 && exit 1 || test $? -eq 2
-"$bin" init >/dev/null                                                   # init is idempotent
-"$bin" --data-dir "$scratch/nowhere" doctor >/dev/null 2>&1 && exit 1 || test $? -eq 3  # uninitialised exits 3
+"$bin" init >/dev/null
+"$bin" --data-dir "$scratch/nowhere" doctor >/dev/null 2>&1 && exit 1 || test $? -eq 3
 
 "$bin" add preview --schedule @daily --runner command --command cat --prompt hi --dry-run >"$scratch/preview"
 test ! -e "$XDG_CONFIG_HOME/agentcron/jobs/preview.toml"
@@ -127,7 +122,6 @@ expect_state miss attention
 "$bin" add blocked --schedule @daily --runner command --command agentcron-missing-runner --prompt hi >/dev/null
 non_success "$bin" run blocked --now
 expect_state blocked blocked_config
-# Missing agent binary, with an isolated PATH that cannot reach real agents.
 PATH="$scratch/empty-path" non_success "$bin" run attention --now
 expect_state attention blocked_config
 "$bin" add short --schedule @daily --runner claude --prompt hi --timeout 1s >/dev/null
@@ -149,7 +143,6 @@ wait_running overlap
 non_success "$bin" run overlap --now --wait
 expect_state overlap skipped
 wait "$overlap_owner"
-# Real disposable repositories exercise clean removal and dirty pruning.
 mkdir "$scratch/repo"
 git -C "$scratch/repo" init -q
 git -C "$scratch/repo" -c user.name=Test -c user.email=test@example.com commit -q --allow-empty -m initial
@@ -177,13 +170,11 @@ test -z "$(git -C "$scratch/repo" branch --list 'agentcron/*')"
 echo "== daemon, tick and services"
 export AGENTCRON_CONFIG_DIR="$scratch/m3-config" AGENTCRON_DATA_DIR="$scratch/m3-data"
 "$bin" init >/dev/null
-# Render both platforms without ever invoking the host service manager.
 for target in linux darwin; do
   PATH=/fake/bin "$bin" service install --dry-run --os "$target" --json |
     sed -e "s|/private$scratch|/SCRATCH|g" -e "s|$scratch|/SCRATCH|g" -e 's|gui/[0-9][0-9]*|gui/UID|g' >"$scratch/service-$target.json"
   diff "$scratch/service-$target.json" "testdata/golden/service-$target.json"
 done
-# A real daemon fires a near-future one-shot with the fake runner.
 fire="$(date -u -d '+3 seconds' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v+3S +%Y-%m-%dT%H:%M:%SZ)"
 "$bin" add due --schedule "at $fire" --runner claude --prompt hello >/dev/null
 "$bin" daemon >"$scratch/daemon-out" 2>"$scratch/daemon-err" &
@@ -202,7 +193,6 @@ until "$bin" runs due --json | grep '"state":"succeeded"' >/dev/null; do
 done
 "$bin" show due --json | grep '"status":"done"' >/dev/null
 kill -TERM "$daemon_owner"; wait "$daemon_owner"; daemon_owner=
-# Queued runs execute in a one-pass tick and queued --wait observes the result.
 "$bin" run due --wait >"$scratch/wait-id" &
 queue_owner=$!
 attempts=0
@@ -212,7 +202,6 @@ done
 "$bin" tick >"$scratch/tick-out" 2>"$scratch/tick-err"
 wait "$queue_owner"
 expect_state due succeeded
-# Killing the owner leaves an unknown outcome, including when its child is live.
 "$bin" add restart --schedule @daily --runner claude --prompt hello --timeout 2m >/dev/null
 "$bin" run restart >/dev/null
 FAKE_MODE=sleep FAKE_SLEEP=90s "$bin" daemon >"$scratch/daemon-out" 2>"$scratch/daemon-err" &
@@ -225,7 +214,6 @@ expect_state restart unknown
 expect_state restart unknown
 test "$("$bin" runs restart --json | grep -o '"id":' | wc -l | tr -d ' ')" = 1
 pkill -f "$scratch/bin/claude" 2>/dev/null || :
-# SIGTERM drains the running process group and records the shutdown reason.
 "$bin" run restart >/dev/null
 FAKE_MODE=sleep FAKE_SLEEP=90s "$bin" daemon >"$scratch/daemon-out" 2>"$scratch/daemon-err" &
 daemon_owner=$!
@@ -234,7 +222,6 @@ kill -TERM "$daemon_owner"; wait "$daemon_owner"; daemon_owner=
 expect_state restart cancelled
 "$bin" runs restart --limit 1 --json | grep '"error":"[^"]*daemon stopped' >/dev/null
 if pgrep -f "$scratch/bin/claude" >"$scratch/survivors"; then echo "surviving fake process"; exit 1; fi
-# no-wait keeps an inherited lock in a detached worker until the run ends.
 "$bin" run due >/dev/null
 no_wait_output="$(FAKE_MODE=sleep FAKE_SLEEP=1s "$bin" tick --no-wait 2>&1)"
 test -z "$no_wait_output"
@@ -244,7 +231,6 @@ attempts=0
 until "$bin" runs due --limit 1 --json | grep '"state":"succeeded"' >/dev/null; do
   attempts=$((attempts+1)); test "$attempts" -lt 100; sleep 0.05
 done
-# A detached worker's runner must not inherit the daemon lock descriptor.
 "$bin" run restart >/dev/null
 no_wait_output="$(FAKE_MODE=sleep FAKE_SLEEP=90s "$bin" tick --no-wait 2>&1)"
 test -z "$no_wait_output"
@@ -258,7 +244,6 @@ done
 "$bin" tick >"$scratch/tick-out" 2>"$scratch/tick-err"
 expect_state restart unknown
 pkill -f "$scratch/bin/claude" 2>/dev/null || :
-# Reconcile must drain a remaining group even after its leader is reaped.
 process_live() {
   process_state="$(ps -p "$1" -o stat= 2>/dev/null)" || return 1
   case "$process_state" in *Z*) return 1 ;; *) return 0 ;; esac
@@ -325,7 +310,6 @@ grep 'memory is off for this job' "$scratch/err" >/dev/null
 grep 'mcp_servers.mdkb.command=' "$FAKE_RECORD" >/dev/null
 grep 'mcp_servers.mdkb.args=' "$FAKE_RECORD" >/dev/null
 grep 'AGENTCRON_MEMORY_NOTE' "$FAKE_RECORD" >/dev/null
-# An isolated PATH prevents falling through to a real installed mdkb.
 mkdir "$scratch/memory-path"
 cp "$scratch/bin/claude" "$scratch/memory-path/claude"
 PATH="$scratch/memory-path" "$bin" run memory-claude --now >/dev/null
@@ -350,7 +334,6 @@ read_id="$("$bin" run readable --now)"
 MCP_INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"accept","version":"1"}}}'
 MCP_READY='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 mcp_exchange() {
-  # EOF cancels SDK requests; leave transport open while responses are written.
   (printf '%s\n' "$MCP_INIT" "$MCP_READY" "$1"; sleep 2) | "$bin" mcp ${2-}
 }
 MCP_LIST='{"jsonrpc":"2.0","id":2,"method":"tools/list"}'

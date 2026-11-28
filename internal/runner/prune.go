@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-// WorktreeChanges reports files and commits pruning would destroy. A commit is
-// protected until it is reachable from a branch outside agentcron's run branches.
 func WorktreeChanges(ctx context.Context, path string) (string, error) {
 	if _, err := os.Stat(filepath.Join(path, ".git")); os.IsNotExist(err) {
 		entries, err := os.ReadDir(path)

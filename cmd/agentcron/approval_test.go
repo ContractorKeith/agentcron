@@ -58,7 +58,6 @@ func TestApproveCLI(t *testing.T) {
 	if err != nil || !detail.State.Approved || !detail.State.Paused {
 		t.Fatal(detail, err)
 	}
-	// Provenance survives approval; only local state records the human decision.
 	raw, err := os.ReadFile(filepath.Join(opts.ConfigDir, "jobs", j.Name+".toml"))
 	if err != nil || !bytes.Contains(raw, []byte(`created_by = "mcp"`)) {
 		t.Fatal(string(raw), err)

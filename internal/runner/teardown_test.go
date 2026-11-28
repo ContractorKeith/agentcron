@@ -43,7 +43,6 @@ func TestDescendantsRemoved(t *testing.T) {
 				t.Fatal(e)
 			}
 			defer func() { _ = syscall.Kill(pid, syscall.SIGKILL); reapDescendant(pid) }()
-			// Zombies have exited; reap adopted descendants on Linux before asserting.
 			reapDescendant(pid)
 			if processLive(pid) {
 				t.Fatalf("%s descendant %d survived state %s", mode, pid, r.State)

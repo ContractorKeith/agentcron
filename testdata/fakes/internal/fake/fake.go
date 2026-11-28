@@ -1,4 +1,3 @@
-// Package fake implements the test runners; no real agent or KB is invoked.
 package fake
 
 import (
@@ -119,7 +118,6 @@ func run() error {
 		if mode == "background" {
 			return nil
 		}
-		// Keep the parent alive to reap its TERM-ignoring child; never forward signals.
 		signal.Ignore(syscall.SIGTERM)
 		return child.Wait()
 	default:
@@ -130,7 +128,6 @@ func run() error {
 
 func childEnv() []string {
 	env := os.Environ()
-	// Replace, rather than duplicate, inherited values.
 	result := make([]string, 0, len(env))
 	for _, entry := range env {
 		if !strings.HasPrefix(entry, "FAKE_MODE=") && !strings.HasPrefix(entry, "FAKE_RECORD=") {

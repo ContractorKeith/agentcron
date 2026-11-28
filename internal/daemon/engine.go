@@ -96,7 +96,6 @@ func errString(err error) string {
 	return ""
 }
 
-// Loop responds to reload and otherwise wakes by the next fire, capped at 30s.
 func (e *Engine) Loop(ctx context.Context, hup <-chan struct{}) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer e.Wait()

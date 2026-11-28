@@ -37,7 +37,6 @@ func TestFailedCallbackReleasesWriter(t *testing.T) {
 	}
 }
 
-// database/sql must release a cancelled transaction even while its callback unwinds.
 func TestCancelledTransactionReleasesPooledConnection(t *testing.T) {
 	s, err := Open(context.Background(), scratchDB(t))
 	if err != nil {

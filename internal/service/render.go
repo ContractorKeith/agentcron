@@ -29,7 +29,6 @@ func Render(o Options) (Definition, error) {
 		for i := range args {
 			args[i] = systemdQuote(args[i])
 		}
-		// Environment does not perform command-line dollar expansion.
 		env := strconv.Quote("PATH=" + strings.ReplaceAll(o.Path, "%", "%%"))
 		if o.MDKBRoot != "" {
 			env += "\nEnvironment=" + strconv.Quote("MDKB_ROOT="+strings.ReplaceAll(o.MDKBRoot, "%", "%%"))

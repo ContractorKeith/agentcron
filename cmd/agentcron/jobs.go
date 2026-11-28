@@ -16,7 +16,6 @@ type outputFunc func(*cobra.Command, any, string, ...any) error
 func jobCommands(root *cobra.Command, opts *app.Options, output outputFunc) {
 	var now string
 	root.PersistentFlags().StringVar(&now, "now", "", "")
-	// Read-only clock pin for reproducible acceptance goldens; writes are refused.
 	_ = root.PersistentFlags().MarkHidden("now")
 	current := func() clock.Clock {
 		if now != "" {

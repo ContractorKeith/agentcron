@@ -60,7 +60,6 @@ func TestProgramShutdownWithoutTerminal(t *testing.T) {
 	defer cancel()
 	m, _ := fixture()
 	m.ctx = ctx
-	// Explicit streams and the nil renderer never open a real terminal.
 	_, err := tea.NewProgram(m, tea.WithContext(ctx), tea.WithInput(strings.NewReader("q")), tea.WithOutput(io.Discard), tea.WithoutRenderer(), tea.WithoutSignalHandler(), tea.WithEnvironment([]string{"TERM=dumb"})).Run()
 	cancel()
 	if err != nil {
