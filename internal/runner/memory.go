@@ -34,11 +34,7 @@ func (x Runner) prepareMemory(ctx context.Context, j jobs.Job, dir string) (runM
 		return result, fmt.Errorf("memory unavailable: %w", err)
 	}
 	note := "agentcron/" + j.Name
-	key := client.Binary + "\n" + client.Root + "\n" + note
 	err = client.Ensure(ctx, j.Name, j.Schedule, j.Runner)
-	if err == nil {
-		err = x.DB.SetMemoryNote(ctx, j.Name, key)
-	}
 	if err == nil {
 		result.flags, err = client.Inject(j.Runner, dir, j.Args)
 	}
