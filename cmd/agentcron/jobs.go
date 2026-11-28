@@ -13,26 +13,8 @@ import (
 
 type outputFunc func(*cobra.Command, any, string, ...any) error
 
-func jobCommands(root *cobra.Command, opts *app.Options, output outputFunc) {
-	var now string
-	root.PersistentFlags().StringVar(&now, "now", "", "")
-	_ = root.PersistentFlags().MarkHidden("now")
-	current := func() clock.Clock {
-		if now != "" {
-			t, _ := time.Parse(time.RFC3339, now)
-			return clock.NewFake(t)
-		}
-		return clock.Real{}
-	}
-	root.PersistentPreRunE = func(_ *cobra.Command, _ []string) error {
-		opts.ReadOnly = root.PersistentFlags().Changed("now")
-		if opts.ReadOnly {
-			if _, err := time.Parse(time.RFC3339, now); err != nil {
-				return &app.Error{Code: app.Usage, Err: fmt.Errorf("now: %w", err)}
-			}
-		}
-		return nil
-	}
+func jobCommands(root *cobra.Command, opts *app.Options, output outputFunc, c clock.Clock) {
+	current := func() clock.Clock { return c }
 	one := func(_ *cobra.Command, args []string) error {
 		if len(args) != 1 {
 			return &app.Error{Code: app.Usage, Err: fmt.Errorf("exactly one job name required")}

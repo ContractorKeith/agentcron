@@ -2,9 +2,10 @@ package main
 
 import (
 	"fmt"
-	"github.com/ContractorKeith/agentcron/internal/testutil"
 	"os"
 	"testing"
+
+	"github.com/ContractorKeith/agentcron/internal/testutil"
 )
 
 var fakeBin string

@@ -230,12 +230,12 @@ only add one line to the cobra root).
 
 Release verification: `bash scripts/release-dry-run.sh v0.0.0-dryrun` builds four temporary archives, verifies embedded versions and writes checksums without tagging or publishing.
 
-Tests and accept.sh preview time with the hidden read-only flag `--now <RFC3339>`; write commands refuse it.
+Tests pin time by passing a fake clock to the CLI root (`executeAt`, `cliAt`); the goldens for `ls`, `show` and `next` run in `cmd/agentcron/golden_test.go`. The binary has no clock flag.
 
 `scripts/accept.sh` is the acceptance. It builds, runs the gate (race tests, gofmt, vet,
 staticcheck), isolates HOME/XDG/git config in a scratch dir, puts the fake runners first
-on PATH (and asserts they are first), seeds `testdata/jobs/`, runs every v1 read command
-with `--json` and diffs against `testdata/golden/`, then live checks goldens cannot
+on PATH (and asserts they are first), diffs `doctor --json` against `testdata/golden/` (the time-dependent
+`ls`, `show` and `next` goldens run in the Go tests with a fake clock), then live checks goldens cannot
 express: exit codes, `run --now` against each fake runner outcome, a timeout, a killed
 daemon leaving `unknown`, a second daemon refused with exit 4, MCP writes refused without
 `--allow-write` and from inside a run. Each milestone extends the script. Worker,

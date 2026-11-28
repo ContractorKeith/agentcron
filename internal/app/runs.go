@@ -81,7 +81,7 @@ func Runs(ctx context.Context, opts Options, c clock.Clock, job, state string, l
 }
 func CancelRun(ctx context.Context, opts Options, c clock.Clock, id string) error {
 	if opts.ReadOnly {
-		return &Error{Usage, fmt.Errorf("now preview is read-only")}
+		return &Error{Usage, fmt.Errorf("read-only view; write commands are refused")}
 	}
 	s, err := openJobs(ctx, opts, c, false)
 	if err != nil {

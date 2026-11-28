@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ContractorKeith/agentcron/internal/app"
+	"github.com/ContractorKeith/agentcron/internal/clock"
 )
 
 func isolate(t *testing.T) string {
@@ -88,7 +89,7 @@ func TestOutputAndUsage(t *testing.T) {
 		{[]string{"--quiet", "version"}, ""},
 		{[]string{"--quiet", "version", "--json"}, "{\"version\":\"dev\"}\n"},
 	} {
-		root := newRoot()
+		root := newRoot(clock.Real{})
 		var out bytes.Buffer
 		root.SetOut(&out)
 		root.SetArgs(tc.args)

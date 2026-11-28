@@ -5,13 +5,20 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ContractorKeith/agentcron/internal/app"
+	"github.com/ContractorKeith/agentcron/internal/clock"
 )
 
 func cli(t *testing.T, args ...string) (string, error) {
 	t.Helper()
-	root := newRoot()
+	return cliAt(t, clock.Real{}, args...)
+}
+
+func cliAt(t *testing.T, c clock.Clock, args ...string) (string, error) {
+	t.Helper()
+	root := newRoot(c)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(&out)
@@ -21,7 +28,6 @@ func cli(t *testing.T, args ...string) (string, error) {
 }
 func TestJobCommands(t *testing.T) {
 	isolate(t)
-	now := []string{"--now", "2026-11-04T12:00:00Z"}
 	if _, err := cli(t, "ls", "--json"); app.Code(err) != app.NotInitialized {
 		t.Fatal(err)
 	}
@@ -35,7 +41,7 @@ func TestJobCommands(t *testing.T) {
 	if _, err := cli(t, args...); err != nil {
 		t.Fatal(err)
 	}
-	out, err := cli(t, append([]string{"show", "echoer", "--json"}, now...)...)
+	out, err := cliAt(t, clock.NewFake(time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)), "show", "echoer", "--json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +54,7 @@ func TestJobCommands(t *testing.T) {
 	}
 	for _, args := range [][]string{
 		{"pause", "unknown"}, {"resume", "unknown"}, {"rm", "unknown"}, {"show", "unknown"},
-		{"ls", "extra"}, {"add"}, {"show"}, {"next", "--count", "0"}, {"ls", "--now", "bad"},
+		{"ls", "extra"}, {"add"}, {"show"}, {"next", "--count", "0"}, {"ls", "--now", "2026-11-04T12:00:00Z"},
 		{"add", "bad", "--schedule", "@daily", "--runner", "command", "--prompt", "hi"},
 	} {
 		if _, err := cli(t, args...); app.Code(err) != app.Usage {

@@ -1,10 +1,11 @@
 package main
 
 import (
-	"github.com/ContractorKeith/agentcron/internal/app"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/ContractorKeith/agentcron/internal/app"
 )
 
 func TestSchedulingAndJobMessages(t *testing.T) {

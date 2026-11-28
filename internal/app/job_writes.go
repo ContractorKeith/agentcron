@@ -110,7 +110,7 @@ func PauseJob(ctx context.Context, opts Options, c clock.Clock, name string, pau
 
 func refusePreview(opts Options) error {
 	if opts.ReadOnly {
-		return &Error{Usage, fmt.Errorf("--now is a read-only preview; write commands are refused")}
+		return &Error{Usage, fmt.Errorf("read-only view; write commands are refused")}
 	}
 	return nil
 }
