@@ -11,11 +11,13 @@ type missingJobError struct{ name string }
 func (e missingJobError) Error() string { return fmt.Sprintf("unknown job %q", e.name) }
 func (e missingJobError) Unwrap() error { return os.ErrNotExist }
 
-func CheckAvailable(dir, name string) error {
+func CheckAvailable(dir, name string) error { return osDir(dir).checkAvailable(name) }
+
+func (d jobDir) checkAvailable(name string) error {
 	if err := ValidateName(name); err != nil {
 		return err
 	}
-	entries, err := readJobDir(dir)
+	entries, err := d.list(d.path)
 	if err != nil {
 		return err
 	}

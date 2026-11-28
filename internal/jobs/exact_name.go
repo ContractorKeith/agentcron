@@ -4,7 +4,12 @@ import (
 	"os"
 )
 
-var readJobDir = os.ReadDir
+type jobDir struct {
+	path string
+	list func(string) ([]os.DirEntry, error)
+}
+
+func osDir(path string) jobDir { return jobDir{path: path, list: os.ReadDir} }
 
 func exactEntry(entries []os.DirEntry, name string) bool {
 	for _, entry := range entries {
@@ -14,8 +19,9 @@ func exactEntry(entries []os.DirEntry, name string) bool {
 	}
 	return false
 }
-func requireExact(dir, name string) error {
-	exists, err := Exists(dir, name)
+
+func (d jobDir) requireExact(name string) error {
+	exists, err := d.exists(name)
 	if err != nil {
 		return err
 	}
