@@ -3,14 +3,17 @@ package runner
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/ContractorKeith/agentcron/internal/store"
 )
 
-func TestCancelWithMissingLaunchIdentity(t *testing.T) {
+func TestRunWithoutLaunchIdentityFailsAndTearsDown(t *testing.T) {
 	x, j := setup(t)
 	t.Setenv("FAKE_MODE", "ignore-term")
 	if e := os.WriteFile(filepath.Join(x.DataDir, "bin", "ps"), []byte("#!/bin/sh\nexit 1\n"), 0700); e != nil {
@@ -23,35 +26,38 @@ func TestCancelWithMissingLaunchIdentity(t *testing.T) {
 	if e = x.DB.CreateRun(context.Background(), r); e != nil {
 		t.Fatal(e)
 	}
-	ctx, stop := context.WithCancel(context.Background())
-	defer stop()
-	done := make(chan error, 1)
-	go func() { _, e := x.Run(ctx, j, r, true); done <- e }()
-	defer func() { stop(); <-done }()
-	var running store.Run
-	for range 500 {
-		running, e = x.DB.GetRun(context.Background(), r.ID)
-		if e != nil {
-			t.Fatal(e)
-		}
-		if running.State == "running" {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
+	got, _ := x.Run(context.Background(), j, r, true)
+	if got.State != "failed" || !strings.Contains(got.Error, "record process identity") || got.ProcStart != nil {
+		t.Fatalf("%+v", got)
 	}
-	if running.State != "running" || running.ProcStart != nil {
-		t.Fatalf("%+v", running)
+	if got.PID != nil && syscall.Kill(-*got.PID, 0) != syscall.ESRCH {
+		t.Fatalf("process group %d survived", *got.PID)
 	}
-	if e = cancelRun(context.Background(), x.DB, x.DataDir, r.ID, x.Clock, x.Grace); e != nil {
-		t.Fatal(e)
+}
+
+func TestIdentityLiveRequiresRecordedStart(t *testing.T) {
+	cmd := exec.Command("sleep", "30")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
 	}
-	e = <-done
-	done <- e
-	if e != nil {
-		t.Fatal(e)
+	defer func() { _ = cmd.Process.Kill(); _ = cmd.Wait() }()
+	pid := cmd.Process.Pid
+	r := store.Run{State: "running", PID: &pid}
+	if identityLive(r) {
+		t.Fatal("signalled a run with no recorded start time")
 	}
-	got, e := x.DB.GetRun(context.Background(), r.ID)
-	if e != nil || got.State != "cancelled" {
-		t.Fatalf("%+v %v", got, e)
+	start, err := ProcessStart(pid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.ProcStart = &start
+	if !identityLive(r) {
+		t.Fatal("refused a matching identity")
+	}
+	later := start.Add(time.Second)
+	r.ProcStart = &later
+	if identityLive(r) {
+		t.Fatal("signalled a recycled identity")
 	}
 }

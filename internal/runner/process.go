@@ -66,7 +66,11 @@ func terminate(pid int, done <-chan error, c clock.Clock, grace time.Duration) e
 }
 
 func ProcessStart(pid int) (time.Time, error) {
-	return processStart(pid, "ps")
+	binary, err := exec.LookPath("ps")
+	if err != nil {
+		binary = "/bin/ps"
+	}
+	return processStart(pid, binary)
 }
 
 func OwnerStart() (time.Time, error) { return processStart(os.Getpid(), "/bin/ps") }

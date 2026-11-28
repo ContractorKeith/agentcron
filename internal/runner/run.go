@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -144,15 +145,19 @@ func (x Runner) run(ctx context.Context, j jobs.Job, r store.Run, approved bool)
 	}
 	started = x.Clock.Now().UTC()
 	pid := cmd.Process.Pid
-	if actual, e := ProcessStart(pid); e == nil {
-		r.ProcStart = &actual
-	}
+	actual, identityErr := launchIdentity(pid)
 	owner := os.Getpid()
 	r.OwnerPID = &owner
 	r.PID = &pid
 	r.StartedAt = &started
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
+	if identityErr != nil {
+		_ = terminate(pid, done, x.Clock, x.Grace)
+		r.Kept, _ = cleanup(persist, j, r, p.base)
+		return finish("failed", fmt.Errorf("record process identity: %w", identityErr))
+	}
+	r.ProcStart = &actual
 	if err = x.DB.StartOwnedRun(persist, r); err != nil {
 		_ = terminate(pid, done, x.Clock, x.Grace)
 		r.Kept, _ = cleanup(persist, j, r, p.base)
@@ -196,4 +201,15 @@ func (x Runner) run(ctx context.Context, j jobs.Job, r store.Run, approved bool)
 	kept, cleanErr := cleanup(persist, j, r, p.base)
 	r.Kept = kept
 	return finish(state, errors.Join(waitErr, cleanErr))
+}
+
+func launchIdentity(pid int) (time.Time, error) {
+	var err error
+	for range 3 {
+		var start time.Time
+		if start, err = ProcessStart(pid); err == nil {
+			return start, nil
+		}
+	}
+	return time.Time{}, err
 }
