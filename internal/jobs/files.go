@@ -16,38 +16,25 @@ type Entry struct {
 	Error string `json:"error,omitempty"`
 }
 
-func Read(dir, name string) (Job, error) {
-	if err := ValidateName(name); err != nil {
-		return Job{}, err
-	}
-	if err := requireExact(dir, name); err != nil {
-		return Job{}, err
-	}
-	data, err := os.ReadFile(filepath.Join(dir, name+".toml"))
-	if err != nil {
-		if os.IsNotExist(err) {
-			return Job{}, missingJobError{name}
-		}
-		return Job{}, err
-	}
-	return Parse(dir, name, data)
-}
+func Read(dir, name string) (Job, error) { return osDir(dir).read(name, true) }
 
-func ReadForRun(dir, name string) (Job, error) {
+func ReadForRun(dir, name string) (Job, error) { return osDir(dir).read(name, false) }
+
+func (d jobDir) read(name string, checkPrompt bool) (Job, error) {
 	if err := ValidateName(name); err != nil {
 		return Job{}, err
 	}
-	if err := requireExact(dir, name); err != nil {
+	if err := d.requireExact(name); err != nil {
 		return Job{}, err
 	}
-	data, err := os.ReadFile(filepath.Join(dir, name+".toml"))
+	data, err := os.ReadFile(filepath.Join(d.path, name+".toml"))
 	if err != nil {
 		if os.IsNotExist(err) {
 			return Job{}, missingJobError{name}
 		}
 		return Job{}, err
 	}
-	return parse(dir, name, data, false)
+	return parse(d.path, name, data, checkPrompt)
 }
 func ReadPrompt(dir string, j Job) (string, error) {
 	if err := j.Validate(dir); err != nil {
@@ -89,11 +76,13 @@ func Encode(j Job) (string, error) {
 	return b.String(), err
 }
 
-func Exists(dir, name string) (bool, error) {
+func Exists(dir, name string) (bool, error) { return osDir(dir).exists(name) }
+
+func (d jobDir) exists(name string) (bool, error) {
 	if err := ValidateName(name); err != nil {
 		return false, err
 	}
-	entries, err := readJobDir(dir)
+	entries, err := d.list(d.path)
 	if os.IsNotExist(err) {
 		return false, nil
 	}
@@ -142,12 +131,14 @@ func publish(dir string, j Job, commit func(string, string) error) error {
 	return nil
 }
 
-func Remove(dir, name string) error {
+func Remove(dir, name string) error { return osDir(dir).remove(name) }
+
+func (d jobDir) remove(name string) error {
 	if err := ValidateName(name); err != nil {
 		return err
 	}
-	if err := requireExact(dir, name); err != nil {
+	if err := d.requireExact(name); err != nil {
 		return err
 	}
-	return os.Remove(filepath.Join(dir, name+".toml"))
+	return os.Remove(filepath.Join(d.path, name+".toml"))
 }

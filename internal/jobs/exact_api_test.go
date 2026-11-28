@@ -14,19 +14,21 @@ func TestExactNamesThroughJobAPIs(t *testing.T) {
 	if err := os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	original := readJobDir
-	t.Cleanup(func() { readJobDir = original })
-	readJobDir = func(string) ([]os.DirEntry, error) { return []os.DirEntry{fakeEntry{name: "Morning.toml"}}, nil }
-	exists, err := Exists(dir, "morning")
+	t.Parallel()
+	apfs := jobDir{path: dir, list: func(string) ([]os.DirEntry, error) { return []os.DirEntry{fakeEntry{name: "Morning.toml"}}, nil }}
+	exists, err := apfs.exists("morning")
 	if err != nil || exists {
 		t.Errorf("exists=%v err=%v", exists, err)
 	}
-	for _, read := range []func(string, string) (Job, error){Read, ReadForRun} {
-		if _, err := read(dir, "morning"); !errors.Is(err, os.ErrNotExist) {
+	for _, checkPrompt := range []bool{true, false} {
+		if _, err := apfs.read("morning", checkPrompt); !errors.Is(err, os.ErrNotExist) {
 			t.Error(err)
 		}
 	}
-	if err := Remove(dir, "morning"); !errors.Is(err, os.ErrNotExist) {
+	if err := apfs.checkAvailable("morning"); err == nil || errors.Is(err, os.ErrExist) {
+		t.Errorf("case variant not reported: %v", err)
+	}
+	if err := apfs.remove("morning"); !errors.Is(err, os.ErrNotExist) {
 		t.Error(err)
 	}
 	got, err := os.ReadFile(path)
