@@ -7,7 +7,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/store"
 )
 
-// Run records every pre-launch failure, including failures before preflight.
 func (x Runner) Run(ctx context.Context, j jobs.Job, r store.Run, approved bool) (store.Run, error) {
 	result, err := x.run(ctx, j, r, approved)
 	if err == nil {

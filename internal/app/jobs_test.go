@@ -82,7 +82,6 @@ func TestJobLifecycle(t *testing.T) {
 	if err != nil || !states["morning"].Orphaned {
 		t.Fatal(states, err)
 	}
-	// A hand-added definition clears orphaning and keeps the original anchor.
 	j.CreatedBy = "cli"
 	if err := jobs.Write(cfg.JobsDir(), j); err != nil {
 		t.Fatal(err)

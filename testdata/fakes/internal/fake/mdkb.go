@@ -9,7 +9,6 @@ import (
 	"time"
 )
 
-// mdkb shares the runner record format but uses scratch marker files as notes.
 func mdkb() bool {
 	if filepath.Base(os.Args[0]) != "mdkb" {
 		return false

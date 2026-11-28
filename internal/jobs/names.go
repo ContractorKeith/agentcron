@@ -11,8 +11,6 @@ type missingJobError struct{ name string }
 func (e missingJobError) Error() string { return fmt.Sprintf("unknown job %q", e.name) }
 func (e missingJobError) Unwrap() error { return os.ErrNotExist }
 
-// CheckAvailable rejects both an exact collision and a case variant before a
-// dry run or a real create, consistently on case-sensitive and insensitive disks.
 func CheckAvailable(dir, name string) error {
 	if err := ValidateName(name); err != nil {
 		return err

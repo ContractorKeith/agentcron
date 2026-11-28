@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Build and inspect the release assets without tagging or publishing. Bash 3.2.
 set -eu
 if [ "$#" -ne 1 ] || ! printf '%s\n' "$1" | LC_ALL=C grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$'; then
   echo 'Usage: release-dry-run.sh vVERSION' >&2
@@ -26,7 +25,6 @@ for target_os in linux darwin; do
     else
       file "$stage/agentcron"
       go version -m "$stage/agentcron" > "$stage/build-info"
-      # Go omits linker flags from build info with -trimpath; inspect the embedded tag.
       LC_ALL=C grep -aF "$release_tag" "$stage/agentcron" >/dev/null
       echo "embedded tag: $release_tag"
       grep -F "GOOS=$target_os" "$stage/build-info"
@@ -42,7 +40,6 @@ else
   shasum -a 256 agentcron_*.tar.gz > checksums.txt
 fi
 cat checksums.txt
-# Prove the generated names and hashes can fill the release formula, without changing it.
 cp "$release_root/packaging/homebrew/agentcron.rb" "$scratch/agentcron.rb"
 bash "$release_root/packaging/homebrew/update-formula.sh" "$release_tag" checksums.txt "$scratch/agentcron.rb"
 echo 'release dry run: ok (four archives verified; temporary assets removed on exit)'

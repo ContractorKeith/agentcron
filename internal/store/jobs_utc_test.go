@@ -27,7 +27,6 @@ func TestJobStateUTC(t *testing.T) {
 			t.Errorf("stored timestamp=%q", got)
 		}
 	}
-	// Previously persisted timestamps with offsets are normalized on read too.
 	if _, err := s.db.Exec("UPDATE job_state SET updated_at=?,anchor_at=?,next_fire=? WHERE name='utc'", local.Format(time.RFC3339), local.Format(time.RFC3339), local.Format(time.RFC3339)); err != nil {
 		t.Fatal(err)
 	}

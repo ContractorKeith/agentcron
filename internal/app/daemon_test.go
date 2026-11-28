@@ -89,7 +89,6 @@ func TestOneShotDoneAfterRetention(t *testing.T) {
 	if _, err := AddJob(ctx, opts, c, j, false); err != nil {
 		t.Fatal(err)
 	}
-	// No terminal ledger history remains, but the persisted scheduling cursor remembers the fire.
 	db, err := store.Open(ctx, filepath.Join(opts.DataDir, "agentcron.db"))
 	if err != nil {
 		t.Fatal(err)

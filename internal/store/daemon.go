@@ -31,7 +31,6 @@ func (s *Store) SetDaemonStopped(ctx context.Context, id string) error {
 	})
 }
 
-// SyncDefinition preserves a cursor advanced concurrently by the scheduler.
 func (s *Store) SyncDefinition(ctx context.Context, st JobState) error {
 	var next any
 	if st.NextFire != nil {

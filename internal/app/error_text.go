@@ -2,8 +2,6 @@ package app
 
 import "unicode/utf8"
 
-// ErrorText bounds displayed diagnostics, including echoed user input. Keep the
-// original error for exit codes and errors.Is/errors.As.
 func ErrorText(err error) string {
 	if err == nil {
 		return ""

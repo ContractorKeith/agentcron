@@ -14,7 +14,6 @@ import (
 
 func TestFakesRecordOK(t *testing.T) {
 	scratch := isolate(t)
-	// macOS /var and /private/var are aliases; exercise an alias on every platform.
 	workdir := filepath.Join(scratch, "cwd-link")
 	if err := os.Symlink(scratch, workdir); err != nil {
 		t.Fatal(err)
@@ -37,7 +36,6 @@ func TestFakesRecordOK(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			record := filepath.Join(scratch, name+".jsonl")
 			t.Setenv("FAKE_RECORD", record)
-			// Two invocations prove append rather than overwrite.
 			for range 2 {
 				found, err := exec.LookPath(name)
 				if err != nil || found != filepath.Join(binDir, name) {

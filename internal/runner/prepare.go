@@ -1,4 +1,3 @@
-// Package runner owns preflight, run directories and child process control.
 package runner
 
 import (
@@ -134,7 +133,6 @@ func RemoveWorktree(ctx context.Context, repo string, r store.Run) error {
 	return err
 }
 
-// rollbackWorktree handles partial add failures, including post-checkout hooks.
 func rollbackWorktree(ctx context.Context, j jobs.Job, r store.Run) (bool, error) {
 	if r.Worktree == "" {
 		return false, nil
@@ -158,7 +156,6 @@ func rollbackWorktree(ctx context.Context, j jobs.Job, r store.Run) (bool, error
 	return true, errors.Join(removeErr, branchErr, listErr)
 }
 
-// Resolve existing ancestors before checking containment of a future worktree.
 func configOutside(worktree, configDir string) error {
 	if configDir == "" {
 		return nil

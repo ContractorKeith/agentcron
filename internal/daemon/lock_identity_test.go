@@ -26,7 +26,6 @@ func TestHolderRejectsChangedProcessIdentity(t *testing.T) {
 	defer lease.Close()
 	b, err := os.ReadFile(filepath.Join(data, "daemon.lock"))
 	check(t, err)
-	// A stale lock record with a live PID must not identify its replacement as the owner.
 	record, err := readLock(b)
 	check(t, err)
 	record.Start = record.Start.Add(-time.Hour)

@@ -10,7 +10,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/clock"
 )
 
-// LogTail reads at most 64 KiB from the end of a ledger run's output.
 func LogTail(ctx context.Context, opts Options, c clock.Clock, id string, stderr bool) (string, error) {
 	s, err := openJobs(ctx, opts, c, true)
 	if err != nil {

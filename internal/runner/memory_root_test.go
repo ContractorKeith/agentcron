@@ -27,7 +27,6 @@ func TestMemoryExistingNoteRootChangeAndSlug(t *testing.T) {
 			}
 			continue
 		}
-		// A different configured root must not reuse the first KB's bootstrap fact.
 		second := filepath.Join(root, "second")
 		t.Setenv("MDKB_ROOT", second)
 		if err := os.MkdirAll(filepath.Join(second, "agentcron"), 0700); err != nil {

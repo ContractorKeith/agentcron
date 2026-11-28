@@ -2,8 +2,6 @@ package runner
 
 import "strings"
 
-// Merge the server allowance into existing Claude flags so repeated options
-// cannot replace either the job's permissions or the injected server allowance.
 func memoryPermissions(flags, args []string) ([]string, []string) {
 	if len(flags) < 2 || flags[len(flags)-2] != "--allowedTools" {
 		return flags, args

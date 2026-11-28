@@ -49,7 +49,6 @@ func TestTailRejectsFIFOWithoutBlocking(t *testing.T) {
 			t.Fatal(err)
 		}
 	case <-time.After(500 * time.Millisecond):
-		// Release the old blocking open so a failing test still reaps its reader.
 		fd, err := syscall.Open(path, syscall.O_RDWR|syscall.O_NONBLOCK, 0)
 		if err != nil {
 			t.Fatal(err)

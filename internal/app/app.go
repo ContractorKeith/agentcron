@@ -1,4 +1,3 @@
-// Package app implements use cases shared by agentcron's interfaces.
 package app
 
 import (
@@ -19,15 +18,13 @@ import (
 type Options struct {
 	ConfigDir string
 	DataDir   string
-	// ReadOnly evaluates pinned-time previews without changing persisted job state.
-	ReadOnly bool
+	ReadOnly  bool
 }
 
 func (o Options) configOptions() config.Options {
 	return config.Options{ConfigDir: o.ConfigDir, DataDir: o.DataDir}
 }
 
-// Init creates directories, default settings and the ledger, preserving existing settings.
 func Init(ctx context.Context, opts Options) error {
 	c, err := config.Load(opts.configOptions())
 	if err != nil {
@@ -73,7 +70,6 @@ type Health struct {
 	DataPath      string        `json:"-"`
 }
 
-// Doctor inspects paths and executable presence without creating a missing ledger.
 func Doctor(ctx context.Context, opts Options) (Health, error) {
 	c, err := config.Load(opts.configOptions())
 	if err != nil {

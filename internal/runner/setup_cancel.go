@@ -15,7 +15,6 @@ func setupCancelled(dir string) bool {
 	return err == nil
 }
 
-// The owner handles claimed-run cancellation; the caller never signals its PID.
 func (x Runner) watchSetupCancel(ctx context.Context, dir string, cancel context.CancelCauseFunc) <-chan struct{} {
 	done := make(chan struct{})
 	go func() {

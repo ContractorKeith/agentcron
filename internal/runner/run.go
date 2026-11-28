@@ -29,7 +29,6 @@ func (x Runner) run(ctx context.Context, j jobs.Job, r store.Run, approved bool)
 	if x.Grace == 0 {
 		x.Grace = 10 * time.Second
 	}
-	// Finalization must survive caller cancellation.
 	persist := context.WithoutCancel(ctx)
 	running := false
 	finish := func(state string, cause error) (store.Run, error) {
@@ -186,7 +185,6 @@ func (x Runner) run(ctx context.Context, j jobs.Job, r store.Run, approved bool)
 			waitErr = e
 			state = "failed"
 		} else {
-			// MatchReader streams the file; no unbounded output buffer.
 			re := regexp.MustCompile(j.Expect)
 			matched := re.MatchReader(bufio.NewReader(file))
 			file.Close()

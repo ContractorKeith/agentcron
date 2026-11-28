@@ -49,7 +49,6 @@ func openJobs(ctx context.Context, opts Options, c clock.Clock, dry bool) (*jobS
 	return session, nil
 }
 
-// sync reconciles definitions without discarding pause, approval or interval anchors.
 func (s *jobSession) sync(ctx context.Context, persist bool) error {
 	entries, err := jobs.List(s.config.JobsDir())
 	if err != nil {

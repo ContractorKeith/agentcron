@@ -12,7 +12,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/store"
 )
 
-// Process seams let restart rules use fake identities without starting processes.
 type Processes struct {
 	GroupExists func(int) bool
 	Alive       func(int) bool
@@ -59,7 +58,6 @@ func (e *Engine) reconcile(ctx context.Context, p Processes) error {
 		if ownerLive {
 			continue
 		}
-		// Never adopt an orphan: tear down only a matching process identity.
 		remainingGroup := r.PID != nil && !p.Alive(*r.PID) && p.GroupExists != nil && p.GroupExists(*r.PID)
 		if live || remainingGroup {
 			if err := p.Kill(*r.PID); err != nil && err != syscall.ESRCH {

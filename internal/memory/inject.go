@@ -21,7 +21,6 @@ func HasMCPConfig(args []string) bool {
 	return false
 }
 
-// Inject returns runner flags; command runners receive only the memory environment.
 func (c Client) Inject(runner, dir string, args []string) ([]string, error) {
 	if Override(runner, args) != "" {
 		return nil, nil
@@ -48,7 +47,6 @@ func (c Client) Inject(runner, dir string, args []string) ([]string, error) {
 		}
 		return []string{"--mcp-config", path, "--strict-mcp-config", "--allowedTools", "mcp__mdkb__*"}, nil
 	case "codex":
-		// Use the TOML encoder rather than Go quoting: TOML escapes differ for controls.
 		var buf bytes.Buffer
 		values := struct {
 			Command string   `toml:"command"`

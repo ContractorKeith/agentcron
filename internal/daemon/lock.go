@@ -1,4 +1,3 @@
-// Package daemon owns scheduling passes and the process lifetime lock.
 package daemon
 
 import (
@@ -94,7 +93,6 @@ func Lock(data string) (*Lease, error) {
 	return l, err
 }
 
-// Holder checks the recorded owner identity without ever taking the lock.
 func Holder(data string) int {
 	b, err := os.ReadFile(filepath.Join(data, "daemon.lock"))
 	if err != nil {

@@ -1,4 +1,3 @@
-// Package mcpserver exposes app use cases over MCP stdio.
 package mcpserver
 
 import (
@@ -38,11 +37,9 @@ func Run(ctx context.Context, opts app.Options, allowWrite bool, version string)
 	return s.Run(ctx, &mcp.StdioTransport{})
 }
 
-// Explicit structured content preserves CLI arrays rather than wrapping them in objects.
 func register[In any](s *mcp.Server, state *server, name, description string, write bool, fn func(context.Context, In) (any, error)) {
 	mcp.AddTool(s, &mcp.Tool{Name: name, Description: description}, func(ctx context.Context, _ *mcp.CallToolRequest, in In) (result *mcp.CallToolResult, structured any, resultErr error) {
 		defer func() { resultErr = app.BoundedError(resultErr) }()
-		// Serialize writes; read tools must not wait on another tool's file IO.
 		if write {
 			state.mu.Lock()
 			defer state.mu.Unlock()

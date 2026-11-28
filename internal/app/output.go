@@ -44,8 +44,6 @@ func Logs(ctx context.Context, opts Options, c clock.Clock, id string, stderr, f
 		if e != nil {
 			return e
 		}
-		// Re-read the ledger before the final drain, so output written immediately
-		// before terminal state cannot be lost by a follow reader.
 		current, e := s.db.GetRun(ctx, id)
 		if e != nil {
 			return e
@@ -98,7 +96,6 @@ func Prune(ctx context.Context, opts Options, c clock.Clock, dry, force bool) ([
 		if !r.Kept || !store.Terminal(r.State) {
 			continue
 		}
-		// Only remove the exact run path managed by this data directory.
 		expected := filepath.Join(s.config.DataDir, "worktrees", r.Job, r.ID)
 		if r.Worktree != expected {
 			warnings = append(warnings, fmt.Errorf("unexpected worktree path %q", r.Worktree))
@@ -128,7 +125,6 @@ func Prune(ctx context.Context, opts Options, c clock.Clock, dry, force bool) ([
 			continue
 		}
 		repo := ""
-		// A worktree's own .git metadata identifies its repository even after rm job.
 		if _, e := os.Stat(filepath.Join(r.Worktree, ".git")); e == nil {
 			repo = r.Worktree
 		}

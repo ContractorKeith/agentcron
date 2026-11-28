@@ -1,4 +1,3 @@
-// Package testutil builds and warms fake runners before process timing tests.
 package testutil
 
 import (
@@ -8,7 +7,6 @@ import (
 	"path/filepath"
 )
 
-// Fakes returns an isolated directory and cleanup; call before testing.M.Run.
 func Fakes() (string, func(), error) {
 	dir, err := os.MkdirTemp("", "agentcron-fakes-")
 	if err != nil {
@@ -32,7 +30,6 @@ func Fakes() (string, func(), error) {
 	return dir, cleanup, nil
 }
 
-// ValidateFakes checks inherited fixture paths before any subprocess can use them.
 func ValidateFakes(dir string) error {
 	for _, name := range []string{"claude", "codex", "mdkb"} {
 		info, err := os.Stat(filepath.Join(dir, name))

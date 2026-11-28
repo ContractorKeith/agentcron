@@ -9,7 +9,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/jobs"
 )
 
-// TUI exposes the interactive use cases without exposing storage or runner internals.
 type TUI struct {
 	Options Options
 	Clock   clock.Clock
@@ -55,7 +54,6 @@ func (a TUI) Tail(ctx context.Context, id string, stderr bool) (string, error) {
 	return LogTail(ctx, a.Options, a.Clock, id, stderr)
 }
 
-// DaemonRunning uses the same lock-holder check as Doctor, without invoking service tools.
 func (a TUI) DaemonRunning(context.Context) (bool, error) {
 	cfg, err := config.Load(a.Options.configOptions())
 	if err != nil {

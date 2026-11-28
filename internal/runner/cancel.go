@@ -12,8 +12,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/store"
 )
 
-// identityLive checks the group leader and its independently recorded start time.
-// If launch-time ps failed, the running ledger state plus pgid==pid is the fallback.
 func identityLive(r store.Run) bool {
 	if r.State != "running" || r.PID == nil {
 		return false
@@ -62,8 +60,6 @@ func cancelRun(ctx context.Context, db *store.Store, data, id string, c clock.Cl
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-deadline:
-			// Never signal a recycled leader. A vanished leader with remaining group
-			// members is safe: its PID cannot be reused while it remains a process group ID.
 			if identityLive(r) || syscall.Kill(pid, 0) == syscall.ESRCH {
 				_ = syscall.Kill(-pid, syscall.SIGKILL)
 			}

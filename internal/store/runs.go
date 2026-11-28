@@ -162,7 +162,6 @@ func (s *Store) ClearKept(ctx context.Context, id string) error {
 	})
 }
 
-// PreviousRun finds terminal history independently of enqueue order.
 func (s *Store) PreviousRun(ctx context.Context, r Run) (*Run, error) {
 	previous, err := scanRun(s.db.QueryRowContext(ctx, "SELECT "+runColumns+" FROM runs WHERE state NOT IN ('queued','claimed','running') AND job=? AND id<>? ORDER BY rowid DESC LIMIT 1", r.Job, r.ID))
 	if err == sql.ErrNoRows {

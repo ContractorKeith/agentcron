@@ -1,5 +1,3 @@
-// seed prepares deterministic persisted fixture state for scripts/accept.sh.
-// Production CLI writes deliberately refuse the --now preview flag.
 package main
 
 import (

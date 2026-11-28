@@ -161,7 +161,6 @@ func (m model) action(fn func(context.Context) error) (tea.Model, tea.Cmd) {
 	}
 }
 
-// plain prevents log output and user-controlled fields from injecting terminal controls.
 func plain(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	return strings.Map(func(r rune) rune {

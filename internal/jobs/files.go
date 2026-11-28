@@ -33,8 +33,6 @@ func Read(dir, name string) (Job, error) {
 	return Parse(dir, name, data)
 }
 
-// ReadForRun defers prompt-file availability checks to preflight, so failures
-// receive a blocked_config ledger row rather than disappearing as usage errors.
 func ReadForRun(dir, name string) (Job, error) {
 	if err := ValidateName(name); err != nil {
 		return Job{}, err
@@ -105,10 +103,8 @@ func Exists(dir, name string) (bool, error) {
 	return exactEntry(entries, name+".toml"), nil
 }
 
-// Write uses a same-directory temporary file; readers only see complete definitions.
 func Write(dir string, j Job) error { return publish(dir, j, os.Rename) }
 
-// Create publishes a complete definition only if its name does not already exist.
 func Create(dir string, j Job) error {
 	if err := CheckAvailable(dir, j.Name); err != nil {
 		return err

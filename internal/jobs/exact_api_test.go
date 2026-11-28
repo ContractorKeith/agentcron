@@ -10,8 +10,6 @@ import (
 func TestExactNamesThroughJobAPIs(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "morning.toml")
-	// The lowercase path is readable on this host, but APFS reports the real
-	// directory entry as Morning.toml. Every API must honor that listing.
 	raw := []byte("schedule = '@daily'\nrunner = 'command'\ncommand = ['cat']\nprompt = 'hi'\n")
 	if err := os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)

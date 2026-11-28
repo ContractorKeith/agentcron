@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Bash 3.2 compatible; validate every checksum before replacing the formula.
 set -eu
 if [ "${1:-}" = "--help" ]; then
   echo "Usage: update-formula.sh vVERSION checksums-file [formula-file]"
@@ -16,7 +15,6 @@ formula=${3:-$script_dir/agentcron.rb}
 work_dir=$(mktemp -d)
 trap 'rm -r "$work_dir"' EXIT
 checksums=$2
-# Marker comments associate each hash with its platform; reject missing/duplicate assets.
 awk -v version="$release_version" '
   NR == FNR {
     if (NF == 2) { hashes[$2] = $1; counts[$2]++ }
@@ -38,6 +36,5 @@ awk -v version="$release_version" '
   { print }
   END { if (failed || updated != 4) exit 1 }
 ' "$checksums" "$formula" > "$work_dir/agentcron.rb"
-# Keep the existing file intact if validation fails.
 cat "$work_dir/agentcron.rb" > "$formula"
 echo "Updated $formula for $release_version"

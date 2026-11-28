@@ -11,14 +11,12 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/store"
 )
 
-// This user-facing policy message is shared verbatim by CLI and MCP.
 type schedulingRefusal struct{}
 
 func (schedulingRefusal) Error() string {
 	return "Scheduling from inside a run requires allow_agent_scheduling = true in config.toml"
 }
 
-// CheckMCPWrite prevents a scheduled agent from recursively changing schedules.
 func CheckMCPWrite(opts Options) error {
 	return checkScheduling(opts)
 }
@@ -47,7 +45,6 @@ func CreateMCPJob(ctx context.Context, opts Options, c clock.Clock, j Job) (JobD
 	return ShowJob(ctx, opts, c, j.Name)
 }
 
-// ApproveJob enables firing and resumes an agent-created job; repeated approval is harmless.
 func ApproveJob(ctx context.Context, opts Options, c clock.Clock, name string) error {
 	if os.Getenv("AGENTCRON_RUN_ID") != "" {
 		return &Error{Refused, fmt.Errorf("approval is human-only; cannot approve inside a run")}

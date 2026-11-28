@@ -1,4 +1,3 @@
-// Package clock supplies wall time and deterministic timers.
 package clock
 
 import (
@@ -52,7 +51,6 @@ func (f *Fake) After(d time.Duration) <-chan time.Time {
 	return ch
 }
 
-// Advance delivers due timers without blocking on their consumers.
 func (f *Fake) Advance(d time.Duration) {
 	if d < 0 {
 		panic("clock: cannot advance backwards")
@@ -71,7 +69,6 @@ func (f *Fake) Advance(d time.Duration) {
 	f.timers = pending
 }
 
-// BlockUntil waits until n pending timers have been registered.
 func (f *Fake) BlockUntil(n int) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

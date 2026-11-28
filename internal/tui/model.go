@@ -1,4 +1,3 @@
-// Package tui implements the interactive jobs, runs and output views.
 package tui
 
 import (
@@ -11,7 +10,6 @@ import (
 	"github.com/ContractorKeith/agentcron/internal/clock"
 )
 
-// Backend is the small application surface used by the model.
 type Backend interface {
 	Jobs(context.Context) ([]app.JobView, error)
 	Runs(context.Context, string) ([]app.Run, error)
@@ -22,7 +20,6 @@ type Backend interface {
 	Cancel(context.Context, string) error
 }
 
-// Approver enables human approval of agent-created jobs.
 type Approver interface {
 	Approve(context.Context, string) error
 }

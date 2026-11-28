@@ -27,7 +27,6 @@ func TestUnapprovedNeverFires(t *testing.T) {
 	if _, err := CreateMCPJob(t.Context(), opts, c, j); err != nil {
 		t.Fatal(err)
 	}
-	// Removing pause must not bypass approval, even when a fire becomes overdue.
 	if err := PauseJob(t.Context(), opts, c, j.Name, false); err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +69,6 @@ func TestDoctorTrustWarning(t *testing.T) {
 	if err != nil || len(health.Warnings) != 1 || !strings.Contains(health.Warnings[0], "unsafe") {
 		t.Fatal(health, err)
 	}
-	// A symlinked repository must produce the same warning.
 	link := filepath.Join(t.TempDir(), "repo")
 	if err := os.Symlink(j.Repo, link); err != nil {
 		t.Fatal(err)

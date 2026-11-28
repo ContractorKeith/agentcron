@@ -37,7 +37,7 @@ func TestSleepingFakeWithOpenStdin(t *testing.T) {
 		t.Fatalf("fake not first: %q %v", found, err)
 	}
 	cmd := testCommand(ctx, "claude")
-	cmd.Stdin = read // Keep the writer open until after the process is reaped.
+	cmd.Stdin = read
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}

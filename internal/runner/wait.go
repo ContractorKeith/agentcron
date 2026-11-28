@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// Prefer an available exit over a simultaneous shutdown or timeout.
 func (x Runner) waitProcess(ctx context.Context, pid int, done <-chan error, timer <-chan time.Time, dir string) (string, error) {
 	stop := func(state string) (string, error) {
 		select {

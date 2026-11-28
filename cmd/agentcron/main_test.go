@@ -17,7 +17,6 @@ import (
 
 func isolate(t *testing.T) string {
 	t.Helper()
-	// Keep compiler caches available after moving HOME into the scratch fixture.
 	home, err := os.UserHomeDir()
 	if err != nil {
 		t.Fatal(err)
@@ -107,7 +106,6 @@ func TestOutputAndUsage(t *testing.T) {
 	}
 }
 
-// Kill the group on deadline so compiler or fake descendants cannot escape cleanup.
 func testCommand(ctx context.Context, name string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}

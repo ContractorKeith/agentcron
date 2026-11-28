@@ -1,4 +1,3 @@
-// Package memory owns optional mdkb discovery and note access.
 package memory
 
 import (
@@ -20,7 +19,6 @@ type Health struct {
 	Initialised   bool
 }
 
-// Resolve finds the executable using resolved configuration values or PATH.
 func Resolve(binary, root string) (Client, error) {
 	c := Client{Root: root}
 	if binary == "" {
@@ -41,7 +39,6 @@ func (c Client) Args(args ...string) []string {
 	return args
 }
 
-// Run bounds helper processes and kills their whole group on cancellation.
 func (c Client) Run(ctx context.Context, args ...string) ([]byte, error) {
 	limit := 5 * time.Second
 	if len(args) > 0 && args[0] == "new" {
