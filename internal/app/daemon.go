@@ -21,7 +21,7 @@ import (
 
 func Schedule(ctx context.Context, opts Options, c clock.Clock, loop bool, noWait bool, hup <-chan struct{}, log io.Writer) error {
 	if opts.ReadOnly {
-		return &Error{Usage, errors.New("now preview is read-only")}
+		return &Error{Usage, errors.New("read-only view; write commands are refused")}
 	}
 	cfg, err := config.Load(opts.configOptions())
 	if err != nil {

@@ -27,7 +27,7 @@ func TestApproveCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"ls", "show"} {
-		cmd := newRoot()
+		cmd := newRoot(clock.Real{})
 		args := []string{name}
 		if name == "show" {
 			args = append(args, j.Name)
@@ -40,9 +40,6 @@ func TestApproveCLI(t *testing.T) {
 		}
 	}
 	if err := execute([]string{"approve", "missing"}); app.Code(err) != app.Usage {
-		t.Fatal(err)
-	}
-	if err := execute([]string{"approve", j.Name, "--now", "2026-11-04T12:00:00Z"}); app.Code(err) != app.Usage {
 		t.Fatal(err)
 	}
 	if err := execute([]string{"approve", j.Name}); err != nil {

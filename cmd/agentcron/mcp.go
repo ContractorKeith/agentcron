@@ -16,9 +16,6 @@ func mcpCommands(root *cobra.Command, opts *app.Options, output outputFunc) {
 		}
 		return nil
 	}, RunE: func(cmd *cobra.Command, _ []string) error {
-		if opts.ReadOnly {
-			return &app.Error{Code: app.Usage, Err: fmt.Errorf("MCP does not support --now previews")}
-		}
 		return mcpserver.Run(cmd.Context(), *opts, writes, version)
 	}}
 	cmd.Flags().BoolVar(&writes, "allow-write", false, "Register write tools (human approval still required)")

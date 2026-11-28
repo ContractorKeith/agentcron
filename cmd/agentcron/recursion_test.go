@@ -1,11 +1,12 @@
 package main
 
 import (
-	"github.com/ContractorKeith/agentcron/internal/app"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ContractorKeith/agentcron/internal/app"
 )
 
 func TestCLIRecursion(t *testing.T) {

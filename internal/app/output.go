@@ -79,7 +79,7 @@ func Worktrees(ctx context.Context, opts Options, c clock.Clock) ([]Run, error) 
 }
 func Prune(ctx context.Context, opts Options, c clock.Clock, dry, force bool) ([]Run, error) {
 	if opts.ReadOnly {
-		return nil, &Error{Usage, fmt.Errorf("now preview is read-only")}
+		return nil, &Error{Usage, fmt.Errorf("read-only view; write commands are refused")}
 	}
 	s, err := openJobs(ctx, opts, c, dry)
 	if err != nil {

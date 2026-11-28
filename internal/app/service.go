@@ -22,7 +22,7 @@ func serviceOptions(opts Options) (service.Options, error) {
 }
 func Service(ctx context.Context, opts Options, action string, dry bool, target string) (any, error) {
 	if opts.ReadOnly {
-		return nil, &Error{Usage, fmt.Errorf("now preview is read-only")}
+		return nil, &Error{Usage, fmt.Errorf("read-only view; write commands are refused")}
 	}
 	o, err := serviceOptions(opts)
 	if err != nil {

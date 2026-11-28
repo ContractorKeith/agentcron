@@ -3,42 +3,24 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/ContractorKeith/agentcron/internal/app"
+	"github.com/ContractorKeith/agentcron/internal/clock"
 )
 
-func TestPinnedClockRefusesWrites(t *testing.T) {
-	isolate(t)
-	if _, err := cli(t, "init"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := cli(t, "add", "example", "--schedule", "@daily", "--runner", "claude", "--prompt", "hi"); err != nil {
-		t.Fatal(err)
-	}
-	for _, args := range [][]string{
-		{"add", "new", "--schedule", "@daily", "--runner", "claude", "--prompt", "hi"},
-		{"add", "dry", "--schedule", "@daily", "--runner", "claude", "--prompt", "hi", "--dry-run"},
-		{"pause", "example"}, {"resume", "example"}, {"rm", "example"}, {"rm", "example", "--dry-run"},
-	} {
-		out, err := cli(t, append(args, "--now", "2020-01-01T00:00:00Z")...)
-		if app.Code(err) != app.Usage || !strings.Contains(err.Error(), "now") {
-			t.Errorf("%v: %s %v", args, out, err)
-		}
-	}
-}
 func TestHumanNextAndRemove(t *testing.T) {
 	isolate(t)
 	if _, err := cli(t, "init"); err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"next", "--schedule", "@daily", "--timezone", "UTC", "--count", "2", "--now", "2026-11-04T12:00:00Z"}
-	if out, err := cli(t, args...); err != nil || out != "2026-11-05T00:00:00Z\n2026-11-06T00:00:00Z\n" {
+	noon := clock.NewFake(time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC))
+	if out, err := cliAt(t, noon, "next", "--schedule", "@daily", "--timezone", "UTC", "--count", "2"); err != nil || out != "2026-11-05T00:00:00Z\n2026-11-06T00:00:00Z\n" {
 		t.Errorf("%q %v", out, err)
 	}
 	if _, err := cli(t, "add", "example", "--schedule", "@daily", "--timezone", "UTC", "--runner", "claude", "--prompt", "hi"); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := cli(t, "next", "--count", "1", "--now", "2026-11-04T12:00:00Z"); err != nil || out != "2026-11-05T00:00:00Z  example\n" {
+	if out, err := cliAt(t, noon, "next", "--count", "1"); err != nil || out != "2026-11-05T00:00:00Z  example\n" {
 		t.Errorf("%q %v", out, err)
 	}
 	if out, err := cli(t, "rm", "example", "--dry-run"); err != nil || out != "Would remove example\n" {
@@ -50,14 +32,15 @@ func TestHumanNextAndRemove(t *testing.T) {
 }
 func TestPinnedOutputUTC(t *testing.T) {
 	isolate(t)
+	local := clock.NewFake(time.Date(2026, 11, 4, 7, 0, 0, 0, time.FixedZone("EST", -5*3600)))
 	if _, err := cli(t, "init"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli(t, "add", "example", "--schedule", "@daily", "--runner", "claude", "--prompt", "hi"); err != nil {
+	if _, err := cliAt(t, local, "add", "example", "--schedule", "@daily", "--runner", "claude", "--prompt", "hi"); err != nil {
 		t.Fatal(err)
 	}
 	for _, command := range [][]string{{"show", "example"}, {"ls"}} {
-		out, err := cli(t, append(command, "--json", "--now", "2026-11-04T07:00:00-05:00")...)
+		out, err := cliAt(t, local, append(command, "--json")...)
 		if err != nil || !strings.Contains(out, `"updated_at":"2026-11-04T12:00:00Z"`) {
 			t.Errorf("%s %v", out, err)
 		}

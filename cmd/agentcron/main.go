@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/ContractorKeith/agentcron/internal/app"
+	"github.com/ContractorKeith/agentcron/internal/clock"
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +20,7 @@ func main() {
 	}
 }
 
-func newRoot() *cobra.Command {
+func newRoot(c clock.Clock) *cobra.Command {
 	var opts app.Options
 	var jsonOutput, quiet bool
 	root := &cobra.Command{
@@ -89,7 +90,7 @@ func newRoot() *cobra.Command {
 			return err
 		},
 	})
-	jobCommands(root, &opts, output)
+	jobCommands(root, &opts, output, c)
 	runCommands(root, &opts, output)
 	daemonCommands(root, &opts)
 	serviceCommands(root, &opts, output)
@@ -99,8 +100,10 @@ func newRoot() *cobra.Command {
 	return root
 }
 
-func execute(args []string) error {
-	root := newRoot()
+func execute(args []string) error { return executeAt(clock.Real{}, args) }
+
+func executeAt(c clock.Clock, args []string) error {
+	root := newRoot(c)
 	if _, _, err := root.Find(args); err != nil {
 		return &app.Error{Code: app.Usage, Err: err}
 	}
