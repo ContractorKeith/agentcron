@@ -13,15 +13,12 @@ import (
 )
 
 func identityLive(r store.Run) bool {
-	if r.State != "running" || r.PID == nil {
+	if r.State != "running" || r.PID == nil || r.ProcStart == nil {
 		return false
 	}
 	pgid, e := syscall.Getpgid(*r.PID)
 	if e != nil || pgid != *r.PID {
 		return false
-	}
-	if r.ProcStart == nil {
-		return syscall.Kill(*r.PID, 0) == nil
 	}
 	start, e := ProcessStart(*r.PID)
 	return e == nil && start.Equal(*r.ProcStart)

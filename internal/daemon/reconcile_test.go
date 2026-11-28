@@ -11,7 +11,7 @@ import (
 )
 
 func TestRestartRules(t *testing.T) {
-	for _, kind := range []string{"dead", "recycled", "orphan", "claimed", "live"} {
+	for _, kind := range []string{"dead", "recycled", "orphan", "unproven", "claimed", "live"} {
 		t.Run(kind, func(t *testing.T) {
 			e, ctx := fixture(t)
 			now := e.Clock.Now()
@@ -24,12 +24,16 @@ func TestRestartRules(t *testing.T) {
 			r.OwnerPID = &owner
 			r.OwnerStart = &now
 			r.StartedAt = &now
-			r.ProcStart = &now
+			if kind != "unproven" {
+				r.ProcStart = &now
+			}
 			if kind != "claimed" {
 				check(t, e.DB.StartOwnedRun(ctx, r))
 			}
 			kills := 0
-			p := Processes{Alive: func(pid int) bool { return kind != "dead" && (kind != "orphan" || pid != owner) && kind != "claimed" }, Start: func(int) (time.Time, error) {
+			p := Processes{Alive: func(pid int) bool {
+				return kind != "dead" && (kind != "orphan" && kind != "unproven" || pid != owner) && kind != "claimed"
+			}, Start: func(int) (time.Time, error) {
 				if kind == "recycled" {
 					return now.Add(time.Second), nil
 				}

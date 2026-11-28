@@ -53,7 +53,7 @@ func (e *Engine) reconcile(ctx context.Context, p Processes) error {
 		live := false
 		if r.PID != nil && p.Alive(*r.PID) {
 			start, err := p.Start(*r.PID)
-			live = err == nil && (r.ProcStart == nil || start.Equal(*r.ProcStart)) && (r.StartedAt == nil || !start.After(*r.StartedAt))
+			live = err == nil && r.ProcStart != nil && start.Equal(*r.ProcStart) && (r.StartedAt == nil || !start.After(*r.StartedAt))
 		}
 		if ownerLive {
 			continue
